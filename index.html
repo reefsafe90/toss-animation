@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Toss証券 広告 v3</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+
+:root { --blue:#0084FD; }
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+
+html,body {
+  height:100%; background:#111;
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:16px; padding:12px;
+  font-family:'Pretendard','Noto Sans JP',sans-serif;
+}
+
+/* ── SCALE WRAPPER ── */
+.ad-wrap { position:relative; }
+.ad {
+  width:390px; height:844px;
+  position:relative; overflow:hidden;
+  border-radius:22px;
+  box-shadow:0 32px 80px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.07);
+  background:#000;
+}
+@media(max-height:990px){ .ad-wrap{transform:scale(.79);transform-origin:top center;margin-bottom:-178px} }
+@media(max-height:840px){ .ad-wrap{transform:scale(.65);transform-origin:top center;margin-bottom:-296px} }
+@media(max-width:430px)  { .ad-wrap{transform:scale(.88);transform-origin:top center} }
+
+/* ── SCENE BASE ── */
+.scene { position:absolute;inset:0;overflow:hidden;pointer-events:none; }
+
+/* ── TRANSITION STATES ── */
+.state-idle    { opacity:0; }
+.state-enter-u { opacity:0; transform:translateY(55px) scale(.97); }
+.state-enter-d { opacity:0; transform:translateY(-55px) scale(.97); }
+.state-enter-l { opacity:0; transform:translateX(55px); }
+.state-enter-z { opacity:0; transform:scale(1.07); }
+.state-active  {
+  opacity:1; transform:translateY(0) translateX(0) scale(1);
+  pointer-events:auto;
+  transition:opacity .4s ease, transform .4s cubic-bezier(.22,1,.36,1);
+}
+.state-exit-u { opacity:0; transform:translateY(-45px) scale(.96); transition:opacity .3s ease,transform .3s ease; }
+.state-exit-d { opacity:0; transform:translateY(45px) scale(.96);  transition:opacity .3s ease,transform .3s ease; }
+.state-exit-z { opacity:0; transform:scale(.93);                   transition:opacity .3s ease,transform .3s ease; }
+
+/* ── RIPPLE ── */
+@keyframes rippleX { 0%{width:0;height:0;opacity:.8} 100%{width:160px;height:160px;opacity:0} }
+.ripple-dot {
+  position:absolute; border-radius:50%;
+  left:50%;top:50%; transform:translate(-50%,-50%);
+  background:rgba(255,255,255,.45);
+  animation:rippleX .55s ease-out forwards;
+  pointer-events:none; z-index:999;
+}
+.ripple-dot.blue { background:rgba(0,132,253,.4); }
+.ripple-dot.red  { background:rgba(239,68,68,.4); }
+
+/* ════════════════════════════════════
+   SCENE 1 — Blue Hook + Shaking Phone
+════════════════════════════════════ */
+.s1 { background:var(--blue); }
+
+/* Headline letter-by-letter */
+.s1-hl {
+  position:absolute; top:108px; left:0; right:0;
+  text-align:center;
+  font-size:36px; font-weight:900; color:#fff;
+  line-height:1.22; letter-spacing:-1px;
+}
+.s1-hl .char {
+  display:inline-block;
+  opacity:0; transform:translateY(18px) scale(.85);
+  transition:opacity .3s ease,transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.s1-hl .char.in { opacity:1; transform:translateY(0) scale(1); }
+.s1-hl .br { display:block; height:4px; }
+
+/* Phone shake */
+.s1 .phone-wrap { top:244px; }
+@keyframes phoneWobble {
+  0%,100%{ transform:translateX(-50%) rotate(0deg); }
+  10%{ transform:translateX(calc(-50% + 6px)) rotate(1.8deg); }
+  20%{ transform:translateX(calc(-50% - 6px)) rotate(-1.8deg); }
+  32%{ transform:translateX(calc(-50% + 5px)) rotate(1.2deg); }
+  42%{ transform:translateX(calc(-50% - 4px)) rotate(-1deg); }
+  54%{ transform:translateX(calc(-50% + 3px)) rotate(1deg); }
+  64%{ transform:translateX(calc(-50% - 3px)) rotate(-0.8deg); }
+  76%{ transform:translateX(calc(-50% + 2px)) rotate(0.5deg); }
+  88%{ transform:translateX(calc(-50% - 1px)) rotate(-0.3deg); }
+}
+.s1 .phone-wrap.shake { animation:phoneWobble .65s ease-in-out infinite; }
+
+/* Badge pulse */
+@keyframes badgePop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+/* ════════════════════════════════════
+   SCENE 2 — White Text (Dramatic)
+════════════════════════════════════ */
+.s2 { background:#fff; display:flex;align-items:center;justify-content:center; }
+
+.s2-block { text-align:center; }
+.s2-line1 {
+  font-size:40px; font-weight:900; color:#1C2B3A;
+  display:block; letter-spacing:-1px; line-height:1.2;
+  opacity:0; transform:translateY(-50px);
+  transition:opacity .42s cubic-bezier(.22,1,.36,1),
+              transform .42s cubic-bezier(.34,1.56,.64,1);
+}
+.s2-line1.in { opacity:1; transform:translateY(0); }
+
+.s2-line2 {
+  font-size:40px; font-weight:900; color:var(--blue);
+  display:block; letter-spacing:-1px; line-height:1.2;
+  opacity:0; transform:translateY(50px);
+  transition:opacity .42s cubic-bezier(.22,1,.36,1) .15s,
+              transform .42s cubic-bezier(.34,1.56,.64,1) .15s;
+}
+.s2-line2.in { opacity:1; transform:translateY(0); }
+
+.s2-underline {
+  width:0; height:4px; background:var(--blue); border-radius:2px;
+  margin:6px auto 0;
+  transition:width .5s cubic-bezier(.22,1,.36,1) .45s;
+}
+.s2-underline.in { width:80%; }
+
+/* ════════════════════════════════════
+   SCENE 3 — Stock List
+════════════════════════════════════ */
+.s3 { background:#000; }
+.s3-hl {
+  position:absolute; top:90px; left:0; right:0; text-align:center;
+  font-size:38px; font-weight:900; color:#fff; letter-spacing:-1.2px;
+}
+.s3-hl .char {
+  display:inline-block;
+  opacity:0; transform:translateY(22px) rotate(6deg);
+  transition:opacity .28s ease, transform .28s cubic-bezier(.34,1.56,.64,1);
+}
+.s3-hl .char.in { opacity:1; transform:translateY(0) rotate(0); }
+.s3 .phone-wrap { top:192px; }
+
+/* ════════════════════════════════════
+   SCENE 4 — Stock Detail
+════════════════════════════════════ */
+.s4 { background:#000; }
+.s4-hl {
+  position:absolute; top:84px; left:0; right:0; text-align:center;
+  font-size:44px; font-weight:900; color:#fff; letter-spacing:-1.5px;
+}
+.s4-hl .word {
+  display:inline-block;
+  opacity:0; transform:translateX(-30px);
+  transition:opacity .35s ease, transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.s4-hl .word.num {
+  color:var(--blue); margin-right:4px;
+}
+.s4-hl .word.in { opacity:1; transform:translateX(0); }
+.s4 .phone-wrap { top:192px; }
+
+/* ════════════════════════════════════
+   SCENE 5 — Amount
+════════════════════════════════════ */
+.s5 { background:#000; }
+.s5-hl {
+  position:absolute; top:78px; left:0; right:0; text-align:center;
+  font-size:29px; font-weight:900; color:#fff; line-height:1.25;
+  letter-spacing:-.8px;
+}
+.s5-line {
+  display:block; overflow:hidden;
+}
+.s5-line-inner {
+  display:block;
+  opacity:0; transform:translateY(100%);
+  transition:opacity .38s ease, transform .38s cubic-bezier(.22,1,.36,1);
+}
+.s5-line-inner.in { opacity:1; transform:translateY(0); }
+.s5 .phone-wrap { top:192px; }
+
+/* ════════════════════════════════════
+   SCENE 6 — Complete
+════════════════════════════════════ */
+.s6 { background:#000; }
+.s6-hl {
+  position:absolute; top:80px; left:0; right:0; text-align:center;
+  font-size:40px; font-weight:900; color:#fff; letter-spacing:-1px;
+  opacity:0; transform:scale(.7);
+  transition:opacity .4s ease, transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.s6-hl.in { opacity:1; transform:scale(1); }
+.s6 .phone-wrap { top:186px; }
+
+/* ════════════════════════════════════
+   SCENE 7 — Kinetic Text
+════════════════════════════════════ */
+.s7 { background:#fff; display:flex;align-items:center;justify-content:center; }
+.s7-wrap { text-align:center; }
+
+.s7-small {
+  display:block; font-size:26px; font-weight:700; color:#999;
+  letter-spacing:-.3px; line-height:1.3;
+  opacity:0;
+  transition:opacity .4s ease;
+}
+.s7-small.in { opacity:1; }
+
+.s7-big {
+  display:block; font-size:46px; font-weight:900; color:#1C2B3A;
+  letter-spacing:-2px; line-height:1.1;
+  opacity:0; transform:scale(2.2); filter:blur(6px);
+  transition:opacity .5s ease .2s,
+              transform .5s cubic-bezier(.22,1,.36,1) .2s,
+              filter .5s ease .2s;
+}
+.s7-big.in { opacity:1; transform:scale(1); filter:blur(0); }
+
+.s7-sub {
+  display:block; font-size:13px; font-weight:500; color:#aaa; margin-top:10px;
+  letter-spacing:.5px;
+  opacity:0; transform:translateY(12px);
+  transition:opacity .4s ease .6s, transform .4s ease .6s;
+}
+.s7-sub.in { opacity:1; transform:translateY(0); }
+
+/* ════════════════════════════════════
+   SCENE 8 — CTA
+════════════════════════════════════ */
+.s8 {
+  background:#fff;
+  display:flex; flex-direction:column;
+  align-items:center;
+}
+.s8-top {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:44px; padding:56px 36px 24px; width:100%;
+}
+.s8-hl {
+  text-align:center; font-size:28px; font-weight:900; color:#1C2B3A;
+  line-height:1.25; letter-spacing:-.8px;
+  opacity:0; transform:translateY(20px);
+  transition:opacity .45s ease, transform .45s ease;
+}
+.s8-hl.in { opacity:1; transform:translateY(0); }
+
+.s8-logo-slot {
+  width:180px; height:64px;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; transform:scale(.85);
+  transition:opacity .4s ease .2s, transform .4s cubic-bezier(.34,1.56,.64,1) .2s;
+  /* 여기에 로고 이미지를 넣어주세요 */
+  border:2px dashed #ddd; border-radius:12px;
+  color:#ccc; font-size:13px; font-weight:500;
+}
+.s8-logo-slot.in { opacity:1; transform:scale(1); }
+
+.s8-bottom {
+  width:100%; padding:0 32px 44px;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+}
+.s8-appbadge {
+  height:40px; object-fit:contain;
+  opacity:0; transform:translateY(12px);
+  transition:opacity .38s ease .35s, transform .38s ease .35s;
+}
+.s8-appbadge.in { opacity:1; transform:translateY(0); }
+
+.s8-cta {
+  width:100%; background:var(--blue); color:#fff;
+  text-align:center; padding:18px 32px; border-radius:14px;
+  font-size:15px; font-weight:700; cursor:pointer;
+  letter-spacing:-.2px; position:relative; overflow:hidden;
+  opacity:0; transform:translateY(16px);
+  transition:opacity .4s ease .5s, transform .4s ease .5s;
+}
+.s8-cta.in {
+  opacity:1; transform:translateY(0);
+  animation:ctaPulse 2.2s ease-in-out .8s infinite;
+}
+@keyframes ctaPulse {
+  0%,100%{ box-shadow:0 0 0 0 rgba(0,132,253,0); }
+  50%    { box-shadow:0 0 0 14px rgba(0,132,253,.12); }
+}
+
+/* ── PHONE MOCKUP ── */
+.phone-wrap {
+  position:absolute; left:50%; transform:translateX(-50%);
+  width:260px;
+}
+.phone {
+  background:linear-gradient(155deg,#E8E8E8,#C8C8C8);
+  border-radius:40px; padding:10px;
+  box-shadow:0 22px 60px rgba(0,0,0,.6),
+             0 0 0 1px rgba(255,255,255,.24),
+             inset 0 1px 0 rgba(255,255,255,.55);
+}
+.phone-screen {
+  background:#fff; border-radius:31px;
+  overflow:hidden; position:relative; height:492px;
+}
+
+/* ── STOCK LIST ── */
+.stock-app { height:100%;display:flex;flex-direction:column;overflow:hidden; }
+.sapp-idx {
+  display:flex; gap:0; padding:8px 12px 6px;
+  border-bottom:1px solid #f2f2f2;
+}
+.idx-chip {
+  flex:1; text-align:center;
+}
+.idx-name { font-size:7.5px; color:#aaa; }
+.idx-val  { font-size:10px; font-weight:800; color:#111; margin-top:1px; }
+.idx-chg  { font-size:8px; font-weight:700; }
+.idx-chg.up { color:#16a34a; } .idx-chg.dn { color:#ef4444; }
+
+.sapp-cats {
+  display:flex; gap:7px; padding:6px 10px 5px;
+  overflow-x:auto; scrollbar-width:none;
+}
+.scat {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  min-width:46px;
+}
+.scat-ico {
+  width:36px; height:36px; border-radius:50%;
+  background:#f5f5f5; display:flex; align-items:center;
+  justify-content:center; font-size:16px;
+}
+.scat-nm { font-size:7.5px; color:#555; }
+
+.sapp-sorts {
+  display:flex; gap:12px; padding:0 12px;
+  border-bottom:1px solid #eee; overflow-x:auto; scrollbar-width:none;
+}
+.ssort {
+  padding:6px 0; font-size:9.5px; color:#bbb;
+  white-space:nowrap; position:relative; flex-shrink:0;
+}
+.ssort.on { color:#111; font-weight:700; }
+.ssort.on::after {
+  content:''; position:absolute; bottom:-1px; left:0; right:0;
+  height:2px; background:#111;
+}
+.slist-item {
+  display:flex; align-items:center; padding:7px 12px; gap:8px;
+  opacity:0; transform:translateX(14px);
+  transition:opacity .26s ease, transform .26s ease;
+}
+.slist-item.in { opacity:1; transform:translateX(0); }
+.srank { font-size:10px; font-weight:800; color:var(--blue); width:14px; flex-shrink:0; }
+.sico  { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.sinfo { flex:1; min-width:0; }
+.sname { font-size:10.5px; font-weight:700; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sprice{ font-size:8.5px; color:#aaa; margin-top:1px; }
+.schg  { font-size:10px; font-weight:700; flex-shrink:0; }
+.schg.up{color:#16a34a}.schg.dn{color:#ef4444}
+.mini-spark { width:44px; height:22px; flex-shrink:0; }
+
+.sapp-alert {
+  margin:6px 10px 0; padding:8px 10px;
+  background:#FEF9E8; border-radius:8px; border-left:3px solid #FACC15;
+  display:flex; align-items:center; gap:6px;
+  opacity:0; transform:translateY(6px);
+  transition:opacity .3s ease 1.2s, transform .3s ease 1.2s;
+}
+.sapp-alert.in { opacity:1; transform:translateY(0); }
+.sapp-alert-txt { font-size:8.5px; color:#92400E; font-weight:600; }
+
+/* ── STOCK DETAIL ── */
+.sdetail { height:100%;display:flex;flex-direction:column; }
+.sdet-hdr { padding:9px 12px 5px;display:flex;justify-content:space-between;align-items:center; }
+.sdet-back { font-size:17px; color:#555; }
+.sdet-acts { display:flex;gap:11px;font-size:13px;color:#bbb; }
+.sdet-title { padding:7px 12px 3px; }
+.sdet-sname { font-size:10.5px;font-weight:600;color:#777; }
+.sdet-price { display:flex;align-items:baseline;gap:5px;margin-top:2px; }
+.sdet-krw   { font-size:21px;font-weight:900;color:#111; }
+.sdet-usd   { font-size:10px;color:#aaa; }
+.sdet-chg   { font-size:10px;color:#ef4444;margin-top:2px;font-weight:500; }
+.sdet-tabs  { display:flex;gap:14px;padding:0 12px;border-bottom:1px solid #eee; }
+.stab { padding:7px 0;font-size:10px;color:#ccc;position:relative;flex-shrink:0; }
+.stab.on { color:#111;font-weight:700; }
+.stab.on::after { content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#111; }
+.chart-area { flex:1;padding:5px 4px 2px;min-height:110px; }
+.chart-area svg { width:100%;height:100%;overflow:visible; }
+.chart-path {
+  fill:none;stroke:#EF4444;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:800;stroke-dashoffset:800;
+  transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1);
+}
+.chart-path.draw { stroke-dashoffset:0; }
+.chart-fill { opacity:.07;fill:#EF4444; }
+.chart-lbl  { font-size:7px;fill:#bbb; }
+.period-tabs { display:flex;justify-content:center;gap:5px;padding:3px 8px; }
+.ptab { font-size:9px;color:#aaa;padding:3px 7px;border-radius:5px; }
+.ptab.on { background:#f2f2f2;color:#111;font-weight:700; }
+
+/* Buy Button with ripple */
+.buy-btn-red {
+  margin:5px 10px 9px; background:#EF4444; color:#fff;
+  text-align:center; padding:14px; border-radius:13px;
+  font-size:13px; font-weight:700; cursor:pointer;
+  position:relative; overflow:hidden;
+  transform:scale(1);
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+  box-shadow:0 4px 14px rgba(239,68,68,.3);
+}
+.buy-btn-red.press { transform:scale(.92); box-shadow:0 1px 5px rgba(239,68,68,.2); }
+
+/* ── AMOUNT UI ── */
+.amount-ui { height:100%;display:flex;flex-direction:column; }
+.amt-hdr { padding:9px 12px 7px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee; }
+.amt-back { font-size:17px;color:#555; }
+.amt-center { text-align:center; }
+.amt-sname  { font-size:9.5px;font-weight:700;color:#111; }
+.amt-cprice { font-size:8.5px;color:#ef4444; }
+.amt-link   { font-size:8.5px;color:#aaa;white-space:nowrap; }
+.amt-field, .qty-field {
+  margin:7px 10px 4px; background:#f5f5f5; border-radius:10px; padding:9px 11px;
+}
+.amt-flabel, .qty-label {
+  font-size:8.5px;color:#aaa;margin-bottom:3px;display:flex;gap:8px;
+}
+.amt-flabel span.on,.qty-label span.on { color:#111;font-weight:700; }
+.amt-val { font-size:11px;font-weight:700;color:#111; }
+.qty-display { font-size:20px;font-weight:800;color:#111;display:flex;align-items:center; }
+.qty-unit { font-size:13px;font-weight:700;color:#111;margin-left:2px; }
+@keyframes curBlink { 0%,100%{opacity:1}50%{opacity:0} }
+.cursor-blink { display:inline-block;width:2px;height:20px;background:var(--blue);margin-left:2px;animation:curBlink .7s step-end infinite; }
+
+.quick-btns { display:flex;gap:5px;padding:0 10px 5px; }
+.qbtn {
+  flex:1;text-align:center;padding:5px 3px;
+  border:1.5px solid #ddd;border-radius:17px;
+  font-size:9px;color:#555;background:#fff;
+  position:relative;overflow:hidden;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+}
+.qbtn.press { transform:scale(.88); }
+
+.numpad { display:grid;grid-template-columns:repeat(3,1fr);gap:1px;flex:1; }
+.nkey {
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:400;color:#111;
+  border-radius:6px;min-height:42px;cursor:pointer;
+  position:relative;overflow:hidden;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+  user-select:none;
+}
+.nkey.press { transform:scale(.8); background:#e8e8e8; }
+.nkey.small { font-size:12px;color:#555; }
+
+.buy-reserve-btn {
+  margin:4px 10px 8px;background:var(--blue);color:#fff;
+  text-align:center;padding:13px;border-radius:12px;
+  font-size:12px;font-weight:700;
+  position:relative;overflow:hidden;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1),box-shadow .12s;
+  box-shadow:0 4px 14px rgba(0,132,253,.28);
+}
+.buy-reserve-btn.press { transform:scale(.92);box-shadow:0 1px 5px rgba(0,132,253,.15); }
+
+/* ── SUCCESS ── */
+.success-screen {
+  height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:11px;
+  overflow:hidden;padding:16px;position:relative;
+}
+.confetti-canvas { position:absolute;inset:0;pointer-events:none;border-radius:31px; }
+.success-ring {
+  width:78px;height:78px;border-radius:50%;
+  border:3px solid #eee;background:#fff;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  opacity:0;transform:scale(.4);
+  transition:opacity .4s ease,transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.success-ring.in { opacity:1;transform:scale(1); }
+.check-line {
+  fill:none;stroke:#22c55e;stroke-width:3.5;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:55;stroke-dashoffset:55;
+  transition:stroke-dashoffset .5s ease .28s;
+}
+.check-line.draw { stroke-dashoffset:0; }
+.succ-title {
+  font-size:18px;font-weight:900;color:#111;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .35s ease .45s,transform .35s ease .45s;
+}
+.succ-title.in { opacity:1;transform:translateY(0); }
+.succ-sub {
+  font-size:10.5px;color:#888;text-align:center;line-height:1.5;
+  opacity:0;transition:opacity .35s ease .65s;
+}
+.succ-sub.in { opacity:1; }
+.succ-card {
+  background:#f8f8f8;border-radius:12px;padding:11px 15px;width:100%;
+  opacity:0;transform:translateY(10px);
+  transition:opacity .35s ease .85s,transform .35s ease .85s;
+}
+.succ-card.in { opacity:1;transform:translateY(0); }
+.succ-row { display:flex;justify-content:space-between;padding:4.5px 0;font-size:10px; }
+.succ-row .sk { color:#aaa; }
+.succ-row .sv { font-weight:700;color:#111; }
+.succ-row .sv.free { color:#22c55e; }
+.succ-share {
+  width:100%;text-align:center;padding:11px;
+  border:1.5px solid #eee;border-radius:11px;
+  font-size:11px;font-weight:700;color:#555;
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .35s ease 1.15s,transform .35s ease 1.15s;
+}
+.succ-share.in { opacity:1;transform:translateY(0); }
+.succ-share.press { transform:scale(.95); }
+
+/* ── CONTROLS ── */
+.controls { display:flex;align-items:center;gap:12px;width:390px;max-width:96vw; }
+.ctrl-btn {
+  background:var(--blue);color:#fff;border:none;border-radius:10px;
+  padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;
+  font-family:'Pretendard',sans-serif;white-space:nowrap;flex-shrink:0;
+  transition:transform .1s,background .1s;
+}
+.ctrl-btn:active { transform:scale(.94);background:#006fd4; }
+.prog-track { flex:1;height:5px;background:rgba(255,255,255,.13);border-radius:3px;overflow:hidden;cursor:pointer; }
+.prog-fill  { height:100%;background:var(--blue);width:0%;transition:width .1s linear;border-radius:3px; }
+.time-ind   { color:rgba(255,255,255,.4);font-size:12px;font-family:monospace;min-width:38px;text-align:right; }
+.scene-dots { display:flex;gap:5px;flex-shrink:0; }
+.sdot { width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .3s,transform .3s; }
+.sdot.on { background:var(--blue);transform:scale(1.3); }
+</style>
+</head>
+<body>
+
+<div class="ad-wrap"><div class="ad" id="ad">
+
+<!-- ══ S1: Blue Hook ══ -->
+<div class="scene s1 state-active" id="sc1">
+  <div class="s1-hl" id="s1hl"></div>
+  <div class="phone-wrap" id="s1phone">
+    <div class="phone"><div class="phone-screen" style="height:488px">
+      <!-- Market Indices -->
+      <div class="sapp-idx">
+        <div class="idx-chip">
+          <div class="idx-name">日経平均</div>
+          <div class="idx-val">35,482</div>
+          <div class="idx-chg dn">-0.82%</div>
+        </div>
+        <div class="idx-chip">
+          <div class="idx-name">TOPIX</div>
+          <div class="idx-val">2,610</div>
+          <div class="idx-chg up">+0.14%</div>
+        </div>
+        <div class="idx-chip">
+          <div class="idx-name">S&amp;P 500</div>
+          <div class="idx-val">6,368</div>
+          <div class="idx-chg dn">-2.1%</div>
+        </div>
+        <div class="idx-chip">
+          <div class="idx-name">NASDAQ</div>
+          <div class="idx-val">20,948</div>
+          <div class="idx-chg dn">-2.1%</div>
+        </div>
+      </div>
+      <!-- Category tabs -->
+      <div style="display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:5px 8px">
+        <div style="padding:4px 10px;border-radius:14px;font-size:8.5px;background:var(--blue);color:#fff;font-weight:700;flex-shrink:0">国内株</div>
+        <div style="padding:4px 10px;border-radius:14px;font-size:8.5px;background:#f0f0f0;color:#666;flex-shrink:0">米国株</div>
+        <div style="padding:4px 10px;border-radius:14px;font-size:8.5px;background:#f0f0f0;color:#666;flex-shrink:0">ETF</div>
+        <div style="padding:4px 10px;border-radius:14px;font-size:8.5px;background:#f0f0f0;color:#666;flex-shrink:0">投信</div>
+        <div style="padding:4px 10px;border-radius:14px;font-size:8.5px;background:#f0f0f0;color:#666;flex-shrink:0">FX</div>
+      </div>
+      <!-- App Icons Grid -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 10px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative">
+          <div style="width:40px;height:40px;border-radius:11px;background:#E8F0FE;display:flex;align-items:center;justify-content:center;font-size:18px">🏦</div>
+          <div style="position:absolute;top:-4px;right:0;background:#EF4444;color:#fff;font-size:6.5px;font-weight:800;padding:1px 4px;border-radius:7px;border:1.5px solid #fff;animation:badgePop .7s ease-in-out infinite alternate">9</div>
+          <div style="font-size:7px;color:#333;text-align:center">銀行A</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative">
+          <div style="width:40px;height:40px;border-radius:11px;background:#FDECEA;display:flex;align-items:center;justify-content:center;font-size:18px">📈</div>
+          <div style="position:absolute;top:-4px;right:0;background:#EF4444;color:#fff;font-size:6.5px;font-weight:800;padding:1px 4px;border-radius:7px;border:1.5px solid #fff;animation:badgePop .7s .18s ease-in-out infinite alternate">3</div>
+          <div style="font-size:7px;color:#333;text-align:center">証券B</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative">
+          <div style="width:40px;height:40px;border-radius:11px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;font-size:18px">💳</div>
+          <div style="position:absolute;top:-4px;right:0;background:#EF4444;color:#fff;font-size:6.5px;font-weight:800;padding:1px 4px;border-radius:7px;border:1.5px solid #fff;animation:badgePop .7s .08s ease-in-out infinite alternate">12</div>
+          <div style="font-size:7px;color:#333;text-align:center">カードC</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative">
+          <div style="width:40px;height:40px;border-radius:11px;background:#FFF8E1;display:flex;align-items:center;justify-content:center;font-size:18px">🪙</div>
+          <div style="position:absolute;top:-4px;right:0;background:#EF4444;color:#fff;font-size:6.5px;font-weight:800;padding:1px 4px;border-radius:7px;border:1.5px solid #fff;animation:badgePop .7s .28s ease-in-out infinite alternate">7</div>
+          <div style="font-size:7px;color:#333;text-align:center">FXアプリ</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative">
+          <div style="width:40px;height:40px;border-radius:11px;background:#F3E8FD;display:flex;align-items:center;justify-content:center;font-size:18px">📊</div>
+          <div style="position:absolute;top:-4px;right:0;background:#EF4444;color:#fff;font-size:6.5px;font-weight:800;padding:1px 4px;border-radius:7px;border:1.5px solid #fff;animation:badgePop .7s .13s ease-in-out infinite alternate">5</div>
+          <div style="font-size:7px;color:#333;text-align:center">投資信託</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative">
+          <div style="width:40px;height:40px;border-radius:11px;background:#E8F4FE;display:flex;align-items:center;justify-content:center;font-size:18px">🛡️</div>
+          <div style="position:absolute;top:-4px;right:0;background:#EF4444;color:#fff;font-size:6.5px;font-weight:800;padding:1px 4px;border-radius:7px;border:1.5px solid #fff;animation:badgePop .7s .22s ease-in-out infinite alternate">2</div>
+          <div style="font-size:7px;color:#333;text-align:center">保険D</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;position:relative">
+          <div style="width:40px;height:40px;border-radius:11px;background:#FDE8F3;display:flex;align-items:center;justify-content:center;font-size:18px">🎯</div>
+          <div style="position:absolute;top:-4px;right:0;background:#EF4444;color:#fff;font-size:6px;font-weight:800;padding:1px 3px;border-radius:7px;border:1.5px solid #fff;animation:badgePop .7s .32s ease-in-out infinite alternate">99+</div>
+          <div style="font-size:7px;color:#333;text-align:center">ポイント</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+          <div style="width:40px;height:40px;border-radius:11px;background:#E8FEF0;display:flex;align-items:center;justify-content:center;font-size:18px">📋</div>
+          <div style="font-size:7px;color:#333;text-align:center">iDeCo</div>
+        </div>
+      </div>
+      <!-- Stock rows with mini sparklines -->
+      <div style="padding:4px 10px 0;border-top:1px solid #f0f0f0">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f4f4f4">
+          <div>
+            <div style="font-size:9px;font-weight:700;color:#222">トヨタ自動車</div>
+            <div style="font-size:7.5px;color:#aaa">¥2,850</div>
+          </div>
+          <svg width="44" height="20" viewBox="0 0 44 20"><polyline points="0,15 8,12 16,8 24,10 32,5 44,7" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="font-size:9px;font-weight:700;color:#16a34a">+1.2%</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f4f4f4">
+          <div>
+            <div style="font-size:9px;font-weight:700;color:#222">ソフトバンク</div>
+            <div style="font-size:7.5px;color:#aaa">¥1,620</div>
+          </div>
+          <svg width="44" height="20" viewBox="0 0 44 20"><polyline points="0,5 8,8 16,12 24,10 32,15 44,18" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="font-size:9px;font-weight:700;color:#ef4444">-0.8%</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f4f4f4">
+          <div>
+            <div style="font-size:9px;font-weight:700;color:#222">ソニーグループ</div>
+            <div style="font-size:7.5px;color:#aaa">¥12,450</div>
+          </div>
+          <svg width="44" height="20" viewBox="0 0 44 20"><polyline points="0,14 8,10 16,7 24,9 32,4 44,3" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="font-size:9px;font-weight:700;color:#16a34a">+2.1%</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0">
+          <div>
+            <div style="font-size:9px;font-weight:700;color:#222">ファーストリテ</div>
+            <div style="font-size:7.5px;color:#aaa">¥42,100</div>
+          </div>
+          <svg width="44" height="20" viewBox="0 0 44 20"><polyline points="0,8 8,10 16,14 24,12 32,16 44,18" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="font-size:9px;font-weight:700;color:#ef4444">-1.4%</div>
+        </div>
+      </div>
+      <!-- Alert banner -->
+      <div class="sapp-alert" id="s1alert">
+        <span>🔥</span>
+        <div class="sapp-alert-txt">今日の急上昇：NVIDIA +8.2% · テスラ +5.1%</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══ S2: White Text ══ -->
+<div class="scene s2 state-enter-u" id="sc2">
+  <div class="s2-block">
+    <span class="s2-line1" id="s2l1">TOSSなら</span>
+    <span class="s2-line2" id="s2l2">3タップで終わり</span>
+    <div class="s2-underline" id="s2ul"></div>
+  </div>
+</div>
+
+<!-- ══ S3: Stock List ══ -->
+<div class="scene s3 state-enter-l" id="sc3">
+  <div class="s3-hl" id="s3hl"></div>
+  <div class="phone-wrap" style="top:192px">
+    <div class="phone"><div class="phone-screen">
+      <div class="stock-app">
+        <div class="sapp-top" style="padding:10px 14px 5px;display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:15px;font-weight:800;color:#111">発見</div>
+          <div style="display:flex;gap:11px;font-size:14px;color:#999">🔍 ≡</div>
+        </div>
+        <div class="sapp-cats">
+          <div class="scat"><div class="scat-ico">🇺🇸</div><div class="scat-nm">海外株</div></div>
+          <div class="scat"><div class="scat-ico">🇯🇵</div><div class="scat-nm">国内株</div></div>
+          <div class="scat"><div class="scat-ico">📋</div><div class="scat-nm">債券</div></div>
+          <div class="scat"><div class="scat-ico" style="background:#E8F5E9">🟢</div><div class="scat-nm">ETF</div></div>
+        </div>
+        <div class="sapp-sorts">
+          <div class="ssort on">取引代金</div><div class="ssort">取引量</div>
+          <div class="ssort">急上昇</div><div class="ssort">急下落</div><div class="ssort">人気</div>
+        </div>
+        <div class="slist-item" id="si1">
+          <div class="srank">1</div>
+          <div class="sico" style="background:#FFF3E0">🚗</div>
+          <div class="sinfo"><div class="sname">トヨタ自動車(ADR)</div><div class="sprice">¥311,376 · $206.73</div></div>
+          <svg class="mini-spark" viewBox="0 0 44 22"><polyline points="0,18 10,14 20,8 30,10 44,4" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="schg up">+0.8%</div>
+        </div>
+        <div class="slist-item" id="si2">
+          <div class="srank">2</div>
+          <div class="sico" style="background:#FCE4EC">🎮</div>
+          <div class="sinfo"><div class="sname">ソニーグループ</div><div class="sprice">¥12,450 · -1.4%</div></div>
+          <svg class="mini-spark" viewBox="0 0 44 22"><polyline points="0,4 10,8 20,14 30,12 44,18" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="schg dn">-1.4%</div>
+        </div>
+        <div class="slist-item" id="si3">
+          <div class="srank">3</div>
+          <div class="sico" style="background:#E3F2FD">💻</div>
+          <div class="sinfo"><div class="sname">SKハイニックス</div><div class="sprice">¥906,000 · -2.8%</div></div>
+          <svg class="mini-spark" viewBox="0 0 44 22"><polyline points="0,6 10,10 20,16 30,14 44,19" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="schg dn">-2.8%</div>
+        </div>
+        <div class="slist-item" id="si4">
+          <div class="srank">4</div>
+          <div class="sico" style="background:#E8F5E9">⚡</div>
+          <div class="sinfo"><div class="sname">NVIDIA Corp</div><div class="sprice">$124.92 · +3.2%</div></div>
+          <svg class="mini-spark" viewBox="0 0 44 22"><polyline points="0,20 10,15 20,9 30,11 44,3" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="schg up">+3.2%</div>
+        </div>
+        <div class="slist-item" id="si5">
+          <div class="srank">5</div>
+          <div class="sico" style="background:#FFF8E1">🍎</div>
+          <div class="sinfo"><div class="sname">Apple Inc.</div><div class="sprice">$195.40 · +0.5%</div></div>
+          <svg class="mini-spark" viewBox="0 0 44 22"><polyline points="0,14 10,11 20,8 30,10 44,7" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="schg up">+0.5%</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══ S4: Stock Detail ══ -->
+<div class="scene s4 state-enter-l" id="sc4">
+  <div class="s4-hl" id="s4hl">
+    <span class="word num">1.</span><span class="word">購入</span>
+  </div>
+  <div class="phone-wrap" style="top:192px">
+    <div class="phone"><div class="phone-screen">
+      <div class="sdetail">
+        <div class="sdet-hdr"><span class="sdet-back">‹</span><div class="sdet-acts"><span>♡</span><span>🔔</span><span>···</span></div></div>
+        <div class="sdet-title">
+          <div class="sdet-sname">トヨタ モーター(ADR)</div>
+          <div class="sdet-price"><span class="sdet-krw">311,376円</span><span class="sdet-usd">$206.73</span></div>
+          <div class="sdet-chg">先週比 +2,575円 (0.8%)</div>
+        </div>
+        <div class="sdet-tabs"><div class="stab on">チャート</div><div class="stab">銘柄情報</div><div class="stab">コミュニティ</div></div>
+        <div class="chart-area">
+          <svg viewBox="0 0 238 120" preserveAspectRatio="none">
+            <path class="chart-fill" d="M0,100 C15,104 22,90 30,94 C38,98 46,76 58,62 C66,52 74,40 82,32 C88,26 96,18 104,13 C110,9 116,7 120,10 C126,14 130,18 136,14 C142,10 148,6 154,9 C160,12 166,18 174,28 C180,36 186,48 194,60 C200,70 206,80 214,88 C220,94 228,98 238,102 L238,120 L0,120 Z"/>
+            <path class="chart-path" id="chartPath" d="M0,100 C15,104 22,90 30,94 C38,98 46,76 58,62 C66,52 74,40 82,32 C88,26 96,18 104,13 C110,9 116,7 120,10 C126,14 130,18 136,14 C142,10 148,6 154,9 C160,12 166,18 174,28 C180,36 186,48 194,60 C200,70 206,80 214,88 C220,94 228,98 238,102"/>
+            <text class="chart-lbl" x="134" y="6">最高 320,489円</text>
+            <text class="chart-lbl" x="2" y="118">最低 307,279円</text>
+          </svg>
+        </div>
+        <div class="period-tabs"><div class="ptab">1日</div><div class="ptab on">1週</div><div class="ptab">3日</div><div class="ptab">1年</div><div class="ptab">全体</div></div>
+        <div class="buy-btn-red" id="buyBtnRed">購入する</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══ S5: Amount Input ══ -->
+<div class="scene s5 state-enter-l" id="sc5">
+  <div class="s5-hl">
+    <span class="s5-line"><span class="s5-line-inner" id="s5l1">2.金額入力</span></span>
+    <span class="s5-line"><span class="s5-line-inner" id="s5l2">（100円単位）</span></span>
+  </div>
+  <div class="phone-wrap" style="top:192px">
+    <div class="phone"><div class="phone-screen">
+      <div class="amount-ui">
+        <div class="amt-hdr">
+          <span class="amt-back">‹</span>
+          <div class="amt-center"><div class="amt-sname">トヨタ モーター(ADR...)</div><div class="amt-cprice">314,042円 -0.6%</div></div>
+          <span class="amt-link">注文方法変更</span>
+        </div>
+        <div class="amt-field">
+          <div class="amt-flabel"><span class="on">購入価格</span><span>|</span><span>現在値</span><span>|</span><span>成行</span></div>
+          <div class="amt-val">成行価格</div>
+        </div>
+        <div class="qty-field">
+          <div class="qty-label"><span>数量</span><span>|</span><span class="on">小数点</span></div>
+          <div class="qty-display"><span id="amtNum"></span><span class="qty-unit">円</span><span class="cursor-blink"></span></div>
+        </div>
+        <div class="quick-btns">
+          <div class="qbtn" id="qb1">1百円</div><div class="qbtn" id="qb2">1千円</div>
+          <div class="qbtn" id="qb3">1万円</div><div class="qbtn" id="qb4">最大</div>
+        </div>
+        <div class="numpad">
+          <div class="nkey" data-n="0">1</div><div class="nkey" data-n="1">2</div><div class="nkey" data-n="2">3</div>
+          <div class="nkey" data-n="3">4</div><div class="nkey" data-n="4">5</div><div class="nkey" data-n="5">6</div>
+          <div class="nkey" data-n="6">7</div><div class="nkey" data-n="7">8</div><div class="nkey" data-n="8">9</div>
+          <div class="nkey" data-n="9">00</div><div class="nkey" data-n="10">0</div><div class="nkey small" data-n="11">←</div>
+        </div>
+        <div class="buy-reserve-btn" id="buyReserveBtn">購入予約する</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══ S6: Complete ══ -->
+<div class="scene s6 state-enter-z" id="sc6">
+  <div class="s6-hl" id="s6hl">3.購入完了</div>
+  <div class="phone-wrap" style="top:186px">
+    <div class="phone"><div class="phone-screen">
+      <div class="success-screen">
+        <canvas class="confetti-canvas" id="confettiCv"></canvas>
+        <div class="success-ring" id="successRing">
+          <svg viewBox="0 0 44 44"><path class="check-line" id="checkLine" d="M10 22 L19 31 L35 13"/></svg>
+        </div>
+        <div class="succ-title" id="succTitle">購入完了！</div>
+        <div class="succ-sub" id="succSub">トヨタ モーター(ADR)<br>¥100 購入されました</div>
+        <div class="succ-card" id="succCard">
+          <div class="succ-row"><span class="sk">銘柄</span><span class="sv">トヨタ モーター</span></div>
+          <div class="succ-row"><span class="sk">購入金額</span><span class="sv">¥100</span></div>
+          <div class="succ-row"><span class="sk">注文方法</span><span class="sv">成行</span></div>
+          <div class="succ-row"><span class="sk">手数料</span><span class="sv free">¥0（無料）</span></div>
+        </div>
+        <div class="succ-share" id="succShare">結果をシェアする 🎉</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ══ S7: Kinetic Text ══ -->
+<div class="scene s7 state-enter-d" id="sc7">
+  <div class="s7-wrap">
+    <span class="s7-small" id="s7sm">たった</span>
+    <span class="s7-big"   id="s7bg">3タップで完結</span>
+    <span class="s7-sub"   id="s7sb">証券アプリは、シンプルでいい。</span>
+  </div>
+</div>
+
+<!-- ══ S8: CTA ══ -->
+<div class="scene s8 state-enter-u" id="sc8">
+  <div class="s8-top">
+    <div class="s8-hl" id="s8hl">一番カンタンな<br>株取引、トス</div>
+    <!-- ロゴをここに入れてください -->
+    <div class="s8-logo-slot" id="s8logo">ロゴをここに配置</div>
+  </div>
+  <div class="s8-bottom">
+    <!-- App Store Badge placeholder -->
+    <div id="s8appstore" class="s8-appbadge" style="height:40px;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 18px;letter-spacing:-.3px">
+      ⬇ App Store でダウンロード
+    </div>
+    <div class="s8-cta" id="s8cta">今すぐダウンロード ー 無料</div>
+  </div>
+</div>
+
+</div></div><!-- /ad /ad-wrap -->
+
+<div class="controls">
+  <button class="ctrl-btn" id="playBtn">▶ 再生</button>
+  <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill"></div></div>
+  <div class="time-ind" id="timeInd">0.0s</div>
+  <div class="scene-dots">
+    <div class="sdot on"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+    <div class="sdot"></div><div class="sdot"></div><div class="sdot"></div><div class="sdot"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────
+// TIMELINE
+// ─────────────────────────────────
+const TOTAL = 27000;
+const SCENES = [
+  {id:'sc1', eIn:'state-enter-u', eOut:'state-exit-u', start:0,     end:3000 },
+  {id:'sc2', eIn:'state-enter-d', eOut:'state-exit-d', start:3000,  end:5200 },
+  {id:'sc3', eIn:'state-enter-l', eOut:'state-exit-z', start:5200,  end:8200 },
+  {id:'sc4', eIn:'state-enter-l', eOut:'state-exit-z', start:8200,  end:11200},
+  {id:'sc5', eIn:'state-enter-l', eOut:'state-exit-z', start:11200, end:14200},
+  {id:'sc6', eIn:'state-enter-z', eOut:'state-exit-z', start:14200, end:20500},
+  {id:'sc7', eIn:'state-enter-d', eOut:'state-exit-d', start:20500, end:23000},
+  {id:'sc8', eIn:'state-enter-u', eOut:'state-exit-u', start:23000, end:27000},
+];
+const ALL_STATES = ['state-idle','state-active','state-enter-u','state-enter-d','state-enter-l','state-enter-z','state-exit-u','state-exit-d','state-exit-z'];
+
+let startTs=null, raf=null, playing=false, currentIdx=-1, animFlags={};
+
+// ─── CHAR SPLIT ───
+function buildChars(el, text, hasBr=false) {
+  el.innerHTML = '';
+  const parts = hasBr ? text.split('\n') : [text];
+  parts.forEach((line, li) => {
+    [...line].forEach(ch => {
+      const s = document.createElement('span');
+      s.className = 'char';
+      s.textContent = ch === ' ' ? '\u00A0' : ch;
+      el.appendChild(s);
+    });
+    if (li < parts.length-1) {
+      const br = document.createElement('span');
+      br.className = 'br';
+      el.appendChild(br);
+    }
+  });
+}
+
+function animChars(el, stagger=55) {
+  const chars = el.querySelectorAll('.char');
+  chars.forEach((c, i) => {
+    setTimeout(() => c.classList.add('in'), i * stagger);
+  });
+}
+
+// ─── RIPPLE ───
+function ripple(el, colorClass='') {
+  const r = document.createElement('span');
+  r.className = 'ripple-dot ' + colorClass;
+  el.style.position = 'relative';
+  el.style.overflow = 'hidden';
+  el.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+// ─── PRESS + RIPPLE ───
+function pressRipple(id, rippleClass='') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('press');
+  ripple(el, rippleClass);
+  setTimeout(() => el.classList.remove('press'), 220);
+}
+
+function pressKey(n) {
+  const keys = document.querySelectorAll('.nkey');
+  if (keys[n]) {
+    keys[n].classList.add('press');
+    ripple(keys[n]);
+    setTimeout(() => keys[n].classList.remove('press'), 160);
+  }
+}
+
+// ─── AMOUNT TYPE ───
+const amtSeq = ['','1','10','100'];
+let amtStep=0, amtTimer=null;
+function startAmtType() {
+  amtStep=0; document.getElementById('amtNum').textContent='';
+  clearInterval(amtTimer);
+  amtTimer = setInterval(() => {
+    if (amtStep < amtSeq.length) {
+      document.getElementById('amtNum').textContent = amtSeq[amtStep];
+      amtStep++;
+    } else clearInterval(amtTimer);
+  }, 260);
+}
+
+// ─── SCENE SWITCH ───
+function showScene(idx) {
+  SCENES.forEach((s, i) => {
+    const el = document.getElementById(s.id);
+    el.classList.remove(...ALL_STATES);
+    if (i === idx) {
+      el.classList.add(s.eIn);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('state-active')));
+    } else if (i < idx) {
+      el.classList.add('state-idle');
+    } else {
+      el.classList.add(s.eIn);
+    }
+  });
+  document.querySelectorAll('.sdot').forEach((d,i) => d.classList.toggle('on', i===idx));
+  currentIdx = idx;
+}
+
+// ─── PER-SCENE LOGIC ───
+function triggerScene(idx, e) {
+  switch(idx) {
+    case 0:
+      if (e>150 && !animFlags.s1chars) {
+        animFlags.s1chars=1;
+        const h = document.getElementById('s1hl');
+        buildChars(h, '証券アプリ、\n難しくない？', true);
+        animChars(h, 60);
+      }
+      if (e>300 && !animFlags.s1shake) {
+        animFlags.s1shake=1;
+        document.getElementById('s1phone').classList.add('shake');
+      }
+      if (e>1600 && !animFlags.s1alert) {
+        animFlags.s1alert=1;
+        document.getElementById('s1alert').classList.add('in');
+      }
+      break;
+
+    case 1:
+      if (e>80  && !animFlags.s2l1) { animFlags.s2l1=1; document.getElementById('s2l1').classList.add('in'); }
+      if (e>280 && !animFlags.s2l2) { animFlags.s2l2=1; document.getElementById('s2l2').classList.add('in'); }
+      if (e>480 && !animFlags.s2ul) { animFlags.s2ul=1; document.getElementById('s2ul').classList.add('in'); }
+      break;
+
+    case 2:
+      if (e>80  && !animFlags.s3chars) {
+        animFlags.s3chars=1;
+        const h=document.getElementById('s3hl');
+        buildChars(h,'銘柄を選ぶ');
+        animChars(h,65);
+      }
+      if (e>300  && !animFlags.si1) { animFlags.si1=1; document.getElementById('si1').classList.add('in'); }
+      if (e>520  && !animFlags.si2) { animFlags.si2=1; document.getElementById('si2').classList.add('in'); }
+      if (e>740  && !animFlags.si3) { animFlags.si3=1; document.getElementById('si3').classList.add('in'); }
+      if (e>960  && !animFlags.si4) { animFlags.si4=1; document.getElementById('si4').classList.add('in'); }
+      if (e>1180 && !animFlags.si5) { animFlags.si5=1; document.getElementById('si5').classList.add('in'); }
+      break;
+
+    case 3:
+      if (e>80  && !animFlags.s4words) {
+        animFlags.s4words=1;
+        setTimeout(()=>document.querySelector('#s4hl .word.num').classList.add('in'),80);
+        setTimeout(()=>document.querySelector('#s4hl .word:not(.num)').classList.add('in'),260);
+      }
+      if (e>450 && !animFlags.chart) { animFlags.chart=1; document.getElementById('chartPath').classList.add('draw'); }
+      if (e>2100&& !animFlags.buyPress) { animFlags.buyPress=1; pressRipple('buyBtnRed','red'); }
+      break;
+
+    case 4:
+      if (e>80  && !animFlags.s5l1) { animFlags.s5l1=1; document.getElementById('s5l1').classList.add('in'); }
+      if (e>240 && !animFlags.s5l2) { animFlags.s5l2=1; document.getElementById('s5l2').classList.add('in'); }
+      if (e>700 && !animFlags.qbPress) { animFlags.qbPress=1; pressRipple('qb1'); }
+      if (e>980 && !animFlags.amtType) { animFlags.amtType=1; startAmtType(); }
+      if (e>800 && !animFlags.nk0)  { animFlags.nk0=1;  pressKey(0); }
+      if (e>1050&& !animFlags.nk9)  { animFlags.nk9=1;  pressKey(9); }
+      if (e>1300&& !animFlags.nk10) { animFlags.nk10=1; pressKey(10); }
+      if (e>2500&& !animFlags.rsrv) { animFlags.rsrv=1; pressRipple('buyReserveBtn','blue'); }
+      break;
+
+    case 5:
+      if (e>100  && !animFlags.s6hl)     { animFlags.s6hl=1;     document.getElementById('s6hl').classList.add('in'); }
+      if (e>420  && !animFlags.check) {
+        animFlags.check=1;
+        document.getElementById('successRing').classList.add('in');
+        setTimeout(()=>document.getElementById('checkLine').classList.add('draw'),340);
+      }
+      if (e>720  && !animFlags.confetti)  { animFlags.confetti=1;  launchConfetti(); }
+      if (e>900  && !animFlags.st)        { animFlags.st=1;        document.getElementById('succTitle').classList.add('in'); }
+      if (e>1200 && !animFlags.ss)        { animFlags.ss=1;        document.getElementById('succSub').classList.add('in'); }
+      if (e>1550 && !animFlags.sc)        { animFlags.sc=1;        document.getElementById('succCard').classList.add('in'); }
+      if (e>2500 && !animFlags.ssh)       { animFlags.ssh=1;       document.getElementById('succShare').classList.add('in'); }
+      if (e>5000 && !animFlags.sharePress){ animFlags.sharePress=1; pressRipple('succShare'); }
+      break;
+
+    case 6:
+      if (e>100 && !animFlags.s7sm) { animFlags.s7sm=1; document.getElementById('s7sm').classList.add('in'); }
+      if (e>320 && !animFlags.s7bg) { animFlags.s7bg=1; document.getElementById('s7bg').classList.add('in'); }
+      if (e>900 && !animFlags.s7sb) { animFlags.s7sb=1; document.getElementById('s7sb').classList.add('in'); }
+      break;
+
+    case 7:
+      if (e>100 && !animFlags.s8hl)  { animFlags.s8hl=1;  document.getElementById('s8hl').classList.add('in'); }
+      if (e>350 && !animFlags.s8lg)  { animFlags.s8lg=1;  document.getElementById('s8logo').classList.add('in'); }
+      if (e>620 && !animFlags.s8ap)  { animFlags.s8ap=1;  document.getElementById('s8appstore').classList.add('in'); }
+      if (e>880 && !animFlags.s8cta) { animFlags.s8cta=1; document.getElementById('s8cta').classList.add('in'); }
+      break;
+  }
+}
+
+// ─── RESET ───
+function resetAll() {
+  animFlags = {};
+  clearInterval(amtTimer);
+  stopConfetti();
+  ['s2l1','s2l2','s2ul',
+   's6hl','successRing','succTitle','succSub','succCard','succShare',
+   's7sm','s7bg','s7sb',
+   's8hl','s8logo','s8appstore','s8cta','s1alert'
+  ].forEach(id => { const el=document.getElementById(id); if(el) el.classList.remove('in'); });
+  ['s5l1','s5l2'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.remove('in'); });
+  ['si1','si2','si3','si4','si5'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.remove('in'); });
+  document.getElementById('chartPath').classList.remove('draw');
+  document.getElementById('checkLine').classList.remove('draw');
+  document.getElementById('amtNum').textContent='';
+  document.getElementById('s1hl').innerHTML='';
+  document.getElementById('s3hl').innerHTML='';
+  document.querySelectorAll('#s4hl .word').forEach(w=>w.classList.remove('in'));
+  document.querySelectorAll('.nkey,.qbtn,.buy-btn-red,.buy-reserve-btn,.succ-share').forEach(k=>k.classList.remove('press'));
+  document.getElementById('s1phone').classList.remove('shake');
+}
+
+// ─── TICK ───
+function tick(ts) {
+  if (!startTs) startTs=ts;
+  const e = ts - startTs;
+  document.getElementById('progFill').style.width = Math.min(e/TOTAL*100,100)+'%';
+  document.getElementById('timeInd').textContent = (e/1000).toFixed(1)+'s';
+
+  let ai=-1;
+  for (let i=0;i<SCENES.length;i++) if(e>=SCENES[i].start && e<SCENES[i].end){ ai=i; break; }
+  if (e>=TOTAL) ai=SCENES.length-1;
+
+  if (ai!==currentIdx && ai>=0) showScene(ai);
+  if (ai>=0 && ai<SCENES.length) triggerScene(ai, e-SCENES[ai].start);
+
+  if (e<TOTAL) { raf=requestAnimationFrame(tick); }
+  else { setTimeout(()=>{ if(playing) replay(); },1400); }
+}
+
+function initScenes() {
+  SCENES.forEach((s,i) => {
+    const el=document.getElementById(s.id);
+    el.classList.remove(...ALL_STATES);
+    el.classList.add(i===0 ? 'state-active' : s.eIn);
+  });
+}
+
+function replay() {
+  resetAll(); startTs=null; currentIdx=-1;
+  initScenes();
+  document.getElementById('progFill').style.width='0%';
+  raf=requestAnimationFrame(tick);
+}
+
+function play() { playing=true; document.getElementById('playBtn').textContent='■ 停止'; replay(); }
+function stop() { playing=false; if(raf) cancelAnimationFrame(raf); stopConfetti(); document.getElementById('playBtn').textContent='▶ 再生'; }
+
+document.getElementById('playBtn').addEventListener('click',()=> playing ? stop() : play());
+
+document.getElementById('progTrack').addEventListener('click', e => {
+  const r=e.currentTarget.getBoundingClientRect();
+  const target=(e.clientX-r.left)/r.width*TOTAL;
+  resetAll(); currentIdx=-1;
+  initScenes();
+  playing=true;
+  let fakeStart=null;
+  function seekTick(ts) {
+    if(!fakeStart){ fakeStart=ts; startTs=ts-target; }
+    const elapsed=ts-startTs;
+    document.getElementById('progFill').style.width=Math.min(elapsed/TOTAL*100,100)+'%';
+    document.getElementById('timeInd').textContent=(elapsed/1000).toFixed(1)+'s';
+    let ai=-1;
+    for(let i=0;i<SCENES.length;i++) if(elapsed>=SCENES[i].start&&elapsed<SCENES[i].end){ai=i;break;}
+    if(elapsed>=TOTAL) ai=SCENES.length-1;
+    if(ai!==currentIdx&&ai>=0) showScene(ai);
+    if(ai>=0) triggerScene(ai,elapsed-SCENES[ai].start);
+    if(elapsed<TOTAL){ raf=requestAnimationFrame(seekTick); }
+    else { setTimeout(()=>{ if(playing) replay(); },1400); }
+  }
+  raf=requestAnimationFrame(seekTick);
+});
+
+// ─── CONFETTI ───
+let confRaf=null, ptcls=[];
+function launchConfetti() {
+  const cv=document.getElementById('confettiCv');
+  const p=cv.parentElement;
+  cv.width=p.offsetWidth||238; cv.height=p.offsetHeight||492;
+  const ctx=cv.getContext('2d');
+  const cols=['#0084FD','#4DFFB4','#FFB84D','#FF6B6B','#A855F7','#22C55E','#FACC15'];
+  ptcls=Array.from({length:88},()=>({
+    x:cv.width/2, y:cv.height*0.36,
+    vx:(Math.random()-.5)*12,
+    vy:(Math.random()-2.4)*8.5,
+    w:Math.random()*10+3, h:Math.random()*5+2,
+    r:Math.random()*360, rs:(Math.random()-.5)*15,
+    g:.21, a:1,
+    col:cols[Math.floor(Math.random()*cols.length)],
+  }));
+  function draw() {
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    ptcls.forEach(p => {
+      p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.r+=p.rs; p.a-=.009;
+      if(p.a>0) {
+        alive=true;
+        ctx.save(); ctx.globalAlpha=Math.max(0,p.a);
+        ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180);
+        ctx.fillStyle=p.col; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      }
+    });
+    if(alive) confRaf=requestAnimationFrame(draw);
+  }
+  draw();
+}
+function stopConfetti() {
+  if(confRaf) cancelAnimationFrame(confRaf); confRaf=null;
+  const cv=document.getElementById('confettiCv');
+  if(cv){ const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height); }
+}
+
+setTimeout(play,700);
+</script>
+</body>
+</html>
